@@ -59,10 +59,16 @@ export function drawDialogueBox(frame: Frame, rect: Rect, state: DialogueBoxStat
 
   let y = inner.y
   const bottom = inner.y + inner.rows
-  if (line.jp !== undefined && y < bottom) {
-    const jp = truncate(line.jp, width)
-    text(frame, place(jp), y, jp, look.jp, inner)
-    y += 1
+  if (line.jp !== undefined) {
+    const jpRows = wrap(line.jp, width)
+    const kept = jpRows.slice(0, DIALOGUE_BOX.maxJpRows)
+    const cut = jpRows.length > kept.length
+    kept.forEach((row, i) => {
+      if (y >= bottom) return
+      const shown = cut && i === kept.length - 1 ? truncate(`${row}${jpRows[i + 1] ?? ""}`, width) : row
+      text(frame, place(shown), y, shown, look.jp, inner)
+      y += 1
+    })
   }
   const rows = wrap(line.text, width)
   const visible = state.complete ? rows : revealRows(rows, state.shown)

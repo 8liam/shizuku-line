@@ -62,6 +62,8 @@ export const DIALOGUE_BOX = {
   continueGlyph: "▼",
   /** Title of the LED board box. */
   announcementTitle: "車内放送 ANNOUNCEMENT",
+  /** Japanese rows kept above the English, so the English keeps room. */
+  maxJpRows: 2,
   /** Columns of padding inside the border. */
   padX: 1,
   /** Shortcuts that advance, as tui names them. */

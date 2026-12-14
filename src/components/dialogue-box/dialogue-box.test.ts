@@ -76,3 +76,25 @@ test("text speed 0 shows the whole line at once", () => {
   dialogue.update(0, 0)
   assert.equal(dialogue.state()?.complete, true)
 })
+
+test("long Japanese lines wrap instead of being cut", () => {
+  const dialogue = createDialogueController()
+  dialogue.open([
+    {
+      speaker: "conductor",
+      text: "I was the conductor of No. 7.",
+      jp: "私は七号車の車掌だった。あの夜、君の切符を切った。子供一枚と、もっと小さいのを一枚。",
+    },
+  ])
+  dialogue.update(10, TEXT_SPEED)
+  const app = createTestApp({
+    columns: 80,
+    rows: 24,
+    view: (frame) => {
+      const [, box] = split(frame.rect, "rows", [-1, BOX_ROWS])
+      const state = dialogue.state()
+      if (state !== null && box !== undefined) drawDialogueBox(frame, box, state)
+    },
+  })
+  assert.ok(app.screen().join("\n").includes("一枚。"))
+})
