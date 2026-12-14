@@ -253,6 +253,8 @@ export function hasTexture(id: TextureId): boolean {
 const CW = TEXTURE.cityWidth
 const city = new Uint32Array(CW * TH)
 const drops = new Float32Array(SIZE)
+/** Per texel, the rain level a droplet needs before it shows, so light rain leaves dry glass. */
+const dropRank = new Float32Array(SIZE)
 const rippleA = new Float32Array(SIZE)
 const rippleB = new Float32Array(SIZE)
 
@@ -289,10 +291,13 @@ for (let n = 0; n < 70; n++) {
   const x = Math.floor(hash1(n + 500) * TW)
   const y = Math.floor(hash1(n + 700) * TH)
   const trail = hash1(n + 900) > 0.6 ? 2 + Math.floor(hash1(n + 950) * 6) : 0
+  const rank = hash1(n + 1100)
   drops[y * TW + x] = 1
+  dropRank[y * TW + x] = rank
   for (let k = 1; k <= trail; k++) {
     const at = ((y - k + TH) % TH) * TW + x
     drops[at] = Math.max(drops[at] ?? 0, 0.5 - k * 0.06)
+    dropRank[at] = rank
   }
 }
 for (let y = 0; y < TH; y++) {
@@ -307,7 +312,7 @@ const FLICKER_IDS = ["konbini", "vending"] as const satisfies readonly TextureId
 const WATER = TEXTURE_INDEX.water
 
 /** Rewrites the animated textures in the atlas for this moment. Allocates nothing. */
-export function updateAnimatedTextures(time: number, tramMoving: boolean): void {
+export function updateAnimatedTextures(time: number, tramMoving: boolean, rain: number): void {
   const scroll = time * (tramMoving ? TEXTURE.cityMovingSpeed : TEXTURE.cityIdleSpeed)
   const scrollInt = Math.floor(scroll)
   const fall = Math.floor(time * TEXTURE.dropSpeed)
@@ -320,7 +325,7 @@ export function updateAnimatedTextures(time: number, tramMoving: boolean): void 
         if (glassMask[at] !== 1) continue
         let colour = city[y * CW + ((x * 2 + scrollInt) % CW)] ?? 0
         const drop = drops[dropRow * TW + x] ?? 0
-        if (drop > 0) colour = mix(colour, C.glassDrop, drop * 0.6)
+        if (drop > 0 && (dropRank[dropRow * TW + x] ?? 1) < rain) colour = mix(colour, C.glassDrop, drop * 0.6)
         atlas[at] = colour
       }
     }

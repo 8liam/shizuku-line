@@ -67,7 +67,7 @@ function litAt(depth: number, lights: number): number {
 export function renderFrame(fb: Framebuffer, view: RenderView, opts: RenderOptions): void {
   const { width: w, height: h } = fb
   ensureTables(w, h, view.sprites.length)
-  updateAnimatedTextures(view.time, view.tramMoving)
+  updateAnimatedTextures(view.time, view.tramMoving, view.rain)
   makeCamera(view.yaw, view.pitch, opts.fov, w, h, camera)
   drawWorld(fb, view, opts)
   drawSprites(fb, view)
