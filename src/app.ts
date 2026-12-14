@@ -14,6 +14,7 @@ import type { GameRunner } from "./lib/game/game-runner.types.ts"
 import type { Settings } from "./lib/settings/settings.schema.ts"
 import { RUNNER } from "./lib/game/game-runner.config.ts"
 import { defaultSavePath, loadSave, writeSave } from "./lib/story/save.ts"
+import { reportsKeyReleases } from "./utils/terminal.ts"
 
 export interface AppShell {
   view(frame: Frame): void
@@ -27,6 +28,8 @@ export interface ShellOptions {
   readonly savePath?: string
   /** Rings the terminal bell. */
   readonly bell?: () => void
+  /** The terminal reports key releases. Defaults to a guess from the environment. */
+  readonly reportsReleases?: boolean
 }
 
 /** Routes between screens and owns the running game. */
@@ -36,16 +39,25 @@ export function createShell(options: ShellOptions): AppShell {
   let screen: Screen = { kind: "boot" }
   let settings = options.settings
   let runner: GameRunner | null = null
+  let saved = loadSave(savePath) !== null
 
   const start = (fresh: boolean): void => {
-    if (fresh) rmSync(savePath, { force: true })
+    if (fresh) {
+      rmSync(savePath, { force: true })
+      saved = false
+    }
     runner = createGameRunner({
       save: fresh ? null : loadSave(savePath),
       settings: () => settings,
       hooks: {
         bell,
-        save: (data) => void writeSave(data, savePath),
-        clearSave: () => rmSync(savePath, { force: true }),
+        save: (data) => {
+          saved = writeSave(data, savePath) || saved
+        },
+        clearSave: () => {
+          rmSync(savePath, { force: true })
+          saved = false
+        },
         gameOver: () => {
           screen = { kind: "game-over" }
         },
@@ -68,7 +80,7 @@ export function createShell(options: ShellOptions): AppShell {
       screen = next
     },
     get hasSave() {
-      return loadSave(savePath) !== null
+      return saved
     },
     newGame: () => start(true),
     continueGame: () => {
@@ -83,7 +95,10 @@ export function createShell(options: ShellOptions): AppShell {
   }
 
   const boot = createBootScreen({ bell: () => (settings.bell ? bell() : undefined) })
-  const game = createGameScreen({ runner: () => runner })
+  const game = createGameScreen({
+    runner: () => runner,
+    reportsReleases: options.reportsReleases ?? reportsKeyReleases(process.env),
+  })
 
   const moduleFor = (current: Screen): ScreenModule => {
     switch (current.kind) {

@@ -1,16 +1,24 @@
-import { type Frame, matchesShortcut } from "tui"
+import { type Frame, matchesShortcut, text, widthOf } from "tui"
 import type { ScreenModule } from "../../lib/contracts.ts"
 import { createFramebuffer, drawFramebuffer, renderFrame, resizeFramebuffer } from "../../lib/engine/index.ts"
 import { inputFromFrame } from "../../lib/input/input.ts"
 import { LEVELS } from "../../lib/world/levels/levels.ts"
 import { drawDialogueBox } from "../dialogue-box/dialogue-box.component.ts"
 import { drawHud } from "../hud/hud.component.ts"
-import { GAME_SCREEN } from "./game-screen.config.ts"
+import { GAME_SCREEN, HELD_KEYS_TIP } from "./game-screen.config.ts"
 import type { GameScreenOptions } from "./game-screen.types.ts"
 
 /** The 3D view, HUD and dialogue box, driving the game runner once per drawn frame. */
 export function createGameScreen(options: GameScreenOptions): ScreenModule {
   let fb = createFramebuffer(1, 1)
+  let played = 0
+
+  /** Terminals without the kitty keyboard protocol never send releases; say so once. */
+  const drawTip = (frame: Frame): void => {
+    if (options.reportsReleases || played < HELD_KEYS_TIP.afterSeconds || played > HELD_KEYS_TIP.afterSeconds + HELD_KEYS_TIP.forSeconds) return
+    const x = Math.max(0, frame.rect.columns - widthOf(HELD_KEYS_TIP.text) - 1)
+    text(frame, x, frame.rect.rows - 1, HELD_KEYS_TIP.text, frame.theme.muted)
+  }
 
   /** Keeps the framebuffer at the screen's pixel size divided by the resolution scale. */
   const fit = (frame: Frame, scale: number): void => {
@@ -25,6 +33,7 @@ export function createGameScreen(options: GameScreenOptions): ScreenModule {
         return
       }
       const settings = ctx.settings
+      played += frame.delta / 1000
       runner.update(frame.delta / 1000, inputFromFrame(frame))
       const scale = settings.resolutionScale
       fit(frame, scale)
@@ -58,9 +67,11 @@ export function createGameScreen(options: GameScreenOptions): ScreenModule {
         const height = Math.min(GAME_SCREEN.dialogueRows, rows)
         drawDialogueBox(frame, { x: margin, y: rows - height - 1, columns: Math.max(1, columns - margin * 2), rows: height }, line)
       }
+      drawTip(frame)
     },
     keys: (key, ctx) => {
-      if (key.event === "release") return false
+      // Held keys repeat; one press is one action, so a held F cannot skip a whole conversation.
+      if (key.event === "release" || key.event === "repeat") return false
       const runner = options.runner()
       if (runner === null) return false
       if (GAME_SCREEN.interactKeys.some((k) => matchesShortcut(key, k))) {

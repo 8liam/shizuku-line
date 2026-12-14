@@ -28,6 +28,16 @@ export function createGameRunner(options: RunnerOptions): GameRunner {
   const queue: StoryCommand[] = []
   let blocking: Blocking = { kind: "none" }
   let finished = false
+  /** The story's own freeze. The runner also freezes the world while dialogue or a scare plays. */
+  let storyFrozen = false
+  let worldFrozen = false
+
+  const syncFreeze = (): void => {
+    const want = storyFrozen || blocking.kind === "dialogue" || blocking.kind === "scare"
+    if (want === worldFrozen) return
+    worldFrozen = want
+    session.apply({ type: "freeze", frozen: want })
+  }
 
   const push = (commands: readonly StoryCommand[]): void => {
     queue.push(...commands)
@@ -48,8 +58,11 @@ export function createGameRunner(options: RunnerOptions): GameRunner {
       case "lights":
       case "tram":
       case "rain":
-      case "freeze":
         session.apply(command)
+        return false
+      case "freeze":
+        storyFrozen = command.frozen
+        syncFreeze()
         return false
       case "dialogue":
         dialogue.open(command.lines)
@@ -129,10 +142,16 @@ export function createGameRunner(options: RunnerOptions): GameRunner {
       const dt = Math.min(Math.max(rawDt, 0), RUNNER.maxDt)
       advanceBlocking(dt)
       drain()
-      const busy = blocking.kind === "dialogue" || blocking.kind === "scare"
-      const events = session.step(dt, busy ? NEUTRAL : input, options.settings())
-      for (const event of events) handle(event)
+      syncFreeze()
+      const busy = blocking.kind !== "none" || queue.length > 0
+      const events = session.step(dt, worldFrozen ? NEUTRAL : input, options.settings())
+      for (const event of events) {
+        // Ticks during a cutscene would count toward story timers for a level not yet on screen.
+        if (event.type === "tick" && busy) continue
+        handle(event)
+      }
       drain()
+      syncFreeze()
     },
     interact: () => {
       if (blocking.kind === "dialogue") {
@@ -140,6 +159,7 @@ export function createGameRunner(options: RunnerOptions): GameRunner {
         if (dialogue.done()) {
           blocking = { kind: "none" }
           drain()
+          syncFreeze()
         }
         return
       }
@@ -148,11 +168,14 @@ export function createGameRunner(options: RunnerOptions): GameRunner {
       if (entity === null || story.promptFor(entity) === null) return
       handle({ type: "interact", entity })
       drain()
+      syncFreeze()
     },
     retry: () => {
       queue.length = 0
       blocking = { kind: "none" }
       finished = false
+      storyFrozen = false
+      syncFreeze()
       handle({ type: "retry" })
       drain()
     },
