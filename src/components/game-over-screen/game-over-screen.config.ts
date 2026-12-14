@@ -16,6 +16,8 @@ export const GAME_OVER_LOOK = {
   dripColumns: 0.12,
   dripSpeed: 0.08,
   noise: 0.06,
+  /** Film grain changes this many times a second. */
+  grainHz: 24,
   /** The menu waits this long, so a held key does not skip the card. */
   menuDelayMs: 900,
 } as const

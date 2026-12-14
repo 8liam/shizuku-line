@@ -9,6 +9,8 @@ export const HUD_TEXT = {
   interactKey: "[F] ",
   unit: "u/s",
   cardTitle: " NOTICE ",
+  meterOn: "█",
+  meterOff: "░",
 } as const
 
 export const ITEM_LABELS = {

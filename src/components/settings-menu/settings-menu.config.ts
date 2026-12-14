@@ -9,6 +9,8 @@ export const SETTINGS_TEXT = {
   footer: "up/down: choose   left/right: change   esc: save and back",
   arrowLeft: "◂ ",
   arrowRight: " ▸",
+  lockedOpen: "[",
+  lockedClose: "]",
 } as const
 
 export const SETTINGS_LAYOUT = {

@@ -11,7 +11,7 @@ function drawSky(frame: Frame, rect: Rect, script: EndingScript, seconds: number
   drawShader(frame, rect, (x, y, time) => {
     const v = y / height
     if (script.sky === "dawn") {
-      const rise = clamp01(seconds / 8)
+      const rise = clamp01(seconds / ENDING_LOOK.sunriseSeconds)
       const sky = mix(ENDING_LOOK.dawnTop, ENDING_LOOK.dawnLow, v * (0.4 + rise * 0.6))
       const sun = Math.hypot((x - rect.columns * 0.7) / height, v - (0.95 - rise * 0.2))
       return mix(sky, ENDING_LOOK.sun, clamp01(1 - sun * 4) * rise)

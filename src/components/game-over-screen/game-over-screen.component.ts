@@ -28,7 +28,7 @@ export function createGameOverScreen(): ScreenModule {
           const reach = (time * GAME_OVER_LOOK.dripSpeed * (0.5 + hash2(x, 2)) + hash2(x, 8) * 0.3) * height
           if (y < reach) colour = mix(colour, GAME_OVER_LOOK.blood, 0.8)
         }
-        const grain = hash2(x + Math.floor(time * 24) * 131, y) * GAME_OVER_LOOK.noise
+        const grain = hash2(x + Math.floor(time * GAME_OVER_LOOK.grainHz) * 131, y) * GAME_OVER_LOOK.noise
         return mix(colour, PALETTE.text, grain)
       })
       const middle = rect.y + Math.floor(rect.rows / 2) - 3

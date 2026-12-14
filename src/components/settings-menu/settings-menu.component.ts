@@ -70,7 +70,7 @@ function drawRow(frame: Frame, inner: Rect, y: number, row: SettingsRow, setting
   const locked = row.kind === "locked"
   const flashing = locked && shake !== 0
   const value = flashing ? SETTINGS_TEXT.locked : rowValue(row, settings)
-  const shown = locked ? `[${value}]` : `${SETTINGS_TEXT.arrowLeft}${value}${SETTINGS_TEXT.arrowRight}`
+  const shown = locked ? `${SETTINGS_TEXT.lockedOpen}${value}${SETTINGS_TEXT.lockedClose}` : `${SETTINGS_TEXT.arrowLeft}${value}${SETTINGS_TEXT.arrowRight}`
   const valueStyle = flashing
     ? ink("cream", "red", { bold: true })
     : locked

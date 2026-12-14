@@ -51,7 +51,7 @@ function drawSpeed(frame: Frame, rect: Rect, speed: number): void {
   const hot = speed >= HUD_LOOK.meterHot
   text(frame, x + width - widthOf(value) - 1, y, value, ink(hot ? "sodium" : "cream", "panel", { bold: true }), rect)
   const filled = Math.round(clamp01(speed / HUD_LOOK.meterMax) * HUD_LOOK.meterWidth)
-  const bar = "█".repeat(filled) + "░".repeat(HUD_LOOK.meterWidth - filled)
+  const bar = HUD_TEXT.meterOn.repeat(filled) + HUD_TEXT.meterOff.repeat(HUD_LOOK.meterWidth - filled)
   text(frame, x + width - HUD_LOOK.meterWidth - 1, y + 1, bar, ink(hot ? "sodium" : "tram", "panel"), rect)
 }
 

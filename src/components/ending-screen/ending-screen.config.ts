@@ -40,6 +40,8 @@ export const ENDING_TEXT = {
 
 export const ENDING_LOOK = {
   lineMs: 2400,
+  /** Seconds the dawn takes to rise. */
+  sunriseSeconds: 8,
   fadeMs: 900,
   dawnTop: 0x1c2a4a,
   dawnLow: 0xf2b27a,
