@@ -18,6 +18,8 @@ export const SESSION = {
   facingReach: 96,
   /** Step of the facing ray march, units. */
   facingStep: 2,
+  /** Step of the line of sight check for focus, units. */
+  sightStep: 8,
   /** The view must meet the wall within this many degrees of square on. */
   facingConeDeg: 30,
 } as const
@@ -32,6 +34,9 @@ export const FLICKER = {
   blackoutAbove: 0.93,
   /** Light kept during a near blackout. */
   blackoutLevel: 0.05,
+  /** Constants of the sine hash behind the noise. */
+  hashScale: 12.9898,
+  hashGain: 43758.5453,
 } as const
 
 /** Camera sway while the tram moves. */

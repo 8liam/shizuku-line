@@ -74,6 +74,15 @@ test("holding forward and jump down the kurokawa aisle never beats the bhop clam
   assert.ok(start - position(session).z > 8 * WORLD.cellSize, "travelled through a gangway door")
 })
 
+test("kurokawa ignores door commands: gangways stay automatic", () => {
+  const session = createSession("kurokawa")
+  session.apply({ type: "doors", open: false })
+  const stopAt = cellCentre([2, 3]).z
+  runUntil(session, hold({ forward: true }), 30, () => position(session).z < stopAt)
+  runUntil(session, IDLE, 1)
+  assert.equal(session.focus(), "brake")
+})
+
 test("hachiman: through the open door fires platform, back fires aboard", () => {
   const session = createSession("hachiman")
   runUntil(session, IDLE, 0.3)

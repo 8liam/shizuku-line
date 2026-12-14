@@ -356,7 +356,7 @@ export function createSession(level: LevelId): Session {
     const ox = state.player.origin.x
     const oz = state.player.origin.z
     const length = Math.hypot(x - ox, z - oz)
-    const samples = Math.ceil(length / (WORLD.cellSize / 8))
+    const samples = Math.ceil(length / SESSION.sightStep)
     for (let i = 1; i < samples; i++) {
       const t = i / samples
       const [c, r] = cellOf(ox + (x - ox) * t, oz + (z - oz) * t)
@@ -398,6 +398,8 @@ export function createSession(level: LevelId): Session {
           frozen = false
           return
         case "doors":
+          // Gangway doors run themselves, so the story can never lock the way to the cab.
+          if (state.autoDoors) return
           state.doorsOpen = command.open
           syncDoors()
           return

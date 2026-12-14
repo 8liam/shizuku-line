@@ -1,7 +1,7 @@
 import { FLICKER } from "./world.config.ts"
 
 function hash(n: number): number {
-  const s = Math.sin(n * 12.9898) * 43758.5453
+  const s = Math.sin(n * FLICKER.hashScale) * FLICKER.hashGain
   return s - Math.floor(s)
 }
 
