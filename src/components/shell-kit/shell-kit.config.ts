@@ -48,6 +48,9 @@ export const BLOCK_FONT: Readonly<Record<string, readonly string[]>> = {
   Z: ["#####", "...#.", "..#..", ".#...", "#####"],
 }
 
+/** Key events that are not a player pressing something: never skip or start on these. */
+export const NON_ACTION_KEYS = ["focus", "blur", "reply", "mouse", "paste", "shift", "ctrl", "alt"] as const
+
 export const MENU = {
   cursor: "▸ ",
   blank: "  ",

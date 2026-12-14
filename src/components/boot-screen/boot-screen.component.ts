@@ -1,4 +1,4 @@
-import { drawBox, drawShader, type Frame, type Key, matchesShortcut, paint, type Rect, wrap } from "tui"
+import { drawBox, drawShader, type Frame, type Key, matchesShortcut, paint, type Rect, widthOf, wrap } from "tui"
 import type { ScreenContext, ScreenModule } from "../../lib/contracts.ts"
 import { centerText } from "../shell-kit/shell-kit.component.ts"
 import { PALETTE } from "../shell-kit/shell-kit.config.ts"
@@ -9,7 +9,7 @@ import {
   createEntryClock,
   hash2,
   hex,
-  isPress,
+  isActionKey,
   mix,
   smoothstep,
 } from "../shell-kit/shell-kit.utils.ts"
@@ -123,13 +123,16 @@ function drawMemory(frame: Frame, rect: Rect, selected: number): void {
   lines.forEach((line, index) => centerText(frame, inner, inner.y + 1 + index, line, body))
   const optionRow = inner.y + inner.rows - 2
   const [first, second] = BOOT_TEXT.memoryOptions
-  const label = (value: string, index: number) => (index === selected ? `[ ${value} ]` : `  ${value}  `)
-  const line = `${label(first, 0)}     ${label(second, 1)}`
+  const label = (value: string, index: number) =>
+    index === selected
+      ? `${BOOT_TEXT.optionOpen}${value}${BOOT_TEXT.optionClose}`
+      : `${BOOT_TEXT.optionPad}${value}${BOOT_TEXT.optionPad}`
+  const line = `${label(first, 0)}${BOOT_TEXT.optionGap}${label(second, 1)}`
   const x = centerText(frame, inner, optionRow, line, body)
   const highlight = { fg: hex(PALETTE.night), bg: hex(PALETTE.sodium), bold: true }
   const pick = selected === 0 ? label(first, 0) : label(second, 1)
-  const offset = selected === 0 ? 0 : label(first, 0).length + 5
-  centerText(frame, { x: x + offset, y: optionRow, columns: pick.length, rows: 1 }, optionRow, pick, highlight)
+  const offset = selected === 0 ? 0 : widthOf(label(first, 0)) + widthOf(BOOT_TEXT.optionGap)
+  centerText(frame, { x: x + offset, y: optionRow, columns: widthOf(pick), rows: 1 }, optionRow, pick, highlight)
 }
 
 function drawPublisher(frame: Frame, rect: Rect, into: number, length: number): void {
@@ -148,13 +151,15 @@ function drawPublisher(frame: Frame, rect: Rect, into: number, length: number): 
 export function createBootScreen(options: BootOptions = {}): ScreenModule {
   const bell = options.bell ?? defaultBell
   const clock = createEntryClock()
+  let start: number | null = null
+  let last = 0
   let skip = 0
   let rang = false
   let choice = 0
   let done = false
 
   function elapsed(time: number): number {
-    return clock.since(time) + skip
+    return time - (start ?? time) + skip
   }
 
   function finish(ctx: ScreenContext): void {
@@ -165,7 +170,11 @@ export function createBootScreen(options: BootOptions = {}): ScreenModule {
 
   return {
     view(frame, ctx) {
-      if (clock.enter(frame.time)) {
+      const fresh = clock.enter(frame.time)
+      last = frame.time
+      // Restart only on a real return after finishing; a stall or Ctrl+Z resume keeps going.
+      if (start === null || (fresh && done)) {
+        start = frame.time
         skip = 0
         rang = false
         choice = 0
@@ -187,11 +196,11 @@ export function createBootScreen(options: BootOptions = {}): ScreenModule {
         case "black":
           break
         case "towers":
-          drawTowers(frame, frame.rect, seconds, smoothstep(0, 800, at.into), 0)
+          drawTowers(frame, frame.rect, seconds, smoothstep(0, TOWERS.fadeInMs, at.into), 0)
           break
         case "wordmark": {
           const dim = 1 - (1 - TOWERS.wordmarkDim) * smoothstep(0, TOWERS.wordmarkFadeMs, at.into)
-          drawTowers(frame, frame.rect, seconds, dim, smoothstep(200, TOWERS.wordmarkFadeMs, at.into))
+          drawTowers(frame, frame.rect, seconds, dim, smoothstep(TOWERS.wordmarkDelayMs, TOWERS.wordmarkFadeMs, at.into))
           break
         }
         case "memory":
@@ -207,12 +216,12 @@ export function createBootScreen(options: BootOptions = {}): ScreenModule {
       }
     },
     keys(key: Key, ctx) {
-      if (!isPress(key)) return false
+      if (!isActionKey(key)) return false
       if (matchesShortcut(key, "enter")) {
         finish(ctx)
         return true
       }
-      const at = bootPosition(elapsed(clock.last))
+      const at = bootPosition(elapsed(last))
       if (at === null) {
         finish(ctx)
         return true
@@ -222,7 +231,7 @@ export function createBootScreen(options: BootOptions = {}): ScreenModule {
         return true
       }
       skip += at.length - at.into
-      if (bootPosition(elapsed(clock.last)) === null) finish(ctx)
+      if (bootPosition(elapsed(last)) === null) finish(ctx)
       return true
     },
   }

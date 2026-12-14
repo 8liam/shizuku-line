@@ -3,7 +3,7 @@ import type { ScreenContext, ScreenModule } from "../../lib/contracts.ts"
 import { centerText, drawMenu, isBack, isConfirm, menuMove, paintNight } from "../shell-kit/shell-kit.component.ts"
 import { PALETTE, RAIN } from "../shell-kit/shell-kit.config.ts"
 import type { MenuItem } from "../shell-kit/shell-kit.types.ts"
-import { blockMask, blockScale, clamp01, hex, ink, isPress, mix, rainAt } from "../shell-kit/shell-kit.utils.ts"
+import { blockMask, blockScale, clamp01, hex, ink, isActionKey, isPress, mix, rainAt } from "../shell-kit/shell-kit.utils.ts"
 import { TITLE_ITEMS, TITLE_LOOK, TITLE_TEXT } from "./title-screen.config.ts"
 import type { TitleItemId, TitlePhase } from "./title-screen.types.ts"
 
@@ -104,7 +104,7 @@ export function createTitleScreen(): ScreenModule {
     keys(key, ctx) {
       if (!isPress(key)) return false
       if (phase === "press") {
-        if (key.name === "char" || isConfirm(key) || isBack(key)) {
+        if (isActionKey(key)) {
           phase = "menu"
           return true
         }

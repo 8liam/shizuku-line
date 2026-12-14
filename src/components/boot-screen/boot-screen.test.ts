@@ -56,3 +56,25 @@ function BOOT_CARDS_MID(card: string): number {
   }
   throw new Error(`no card ${card}`)
 }
+
+test("ctrl+c, focus and mouse noise do not skip cards", () => {
+  const ctx = createFakeContext()
+  const { app, wait, text } = mountScreen(createBootScreen({ bell: () => undefined }), ctx)
+  wait(100)
+  app.press("ctrl+c")
+  app.press("alt+x")
+  wait(100)
+  assert.doesNotMatch(text(), /MEMORY CARD|AMAGIRI/)
+  assert.deepEqual(ctx.gone, [])
+})
+
+test("a stall does not restart the boot or ring again", () => {
+  let bells = 0
+  const ctx = createFakeContext()
+  const { app, wait } = mountScreen(createBootScreen({ bell: () => bells++ }), ctx)
+  wait(500)
+  app.advance(2000)
+  wait(BOOT_TOTAL_MS)
+  assert.equal(bells, 1)
+  assert.deepEqual(ctx.gone, [{ kind: "title" }])
+})

@@ -17,6 +17,10 @@ export const BOOT_TEXT = {
   publisher: "AMAGIRI SOFT",
   presents: "presents",
   skip: "any key: next   enter: skip",
+  optionOpen: "[ ",
+  optionClose: " ]",
+  optionPad: "  ",
+  optionGap: "     ",
   bell: "\x07",
 } as const
 
@@ -48,6 +52,9 @@ export const TOWERS = {
   /** Wordmark card dims the towers to this share. */
   wordmarkDim: 0.22,
   wordmarkFadeMs: 1400,
+  /** Towers fade in over this long, and the wordmark starts this late into its card. */
+  fadeInMs: 800,
+  wordmarkDelayMs: 200,
   wordmarkColour: 0xe9f1ff,
   wordmarkShine: 0x8fb8ff,
   maxScale: 2,

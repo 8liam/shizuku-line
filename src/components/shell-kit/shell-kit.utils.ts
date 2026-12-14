@@ -1,5 +1,5 @@
 import type { Color, Key, StyleInput } from "tui"
-import { BLOCK_FONT, ENTRY_GAP_MS, GLYPH, PALETTE, type PaletteColour, RAIN } from "./shell-kit.config.ts"
+import { BLOCK_FONT, ENTRY_GAP_MS, GLYPH, NON_ACTION_KEYS, PALETTE, type PaletteColour, RAIN } from "./shell-kit.config.ts"
 import type { BlockMask, EntryClock } from "./shell-kit.types.ts"
 
 /** 0xrrggbb to "#rrggbb". */
@@ -84,6 +84,13 @@ export function createEntryClock(): EntryClock {
 /** True for a real press or auto-repeat; a key release from `heldKeys` terminals is ignored. */
 export function isPress(key: Key): boolean {
   return key.event !== "release"
+}
+
+const NON_ACTION: ReadonlySet<string> = new Set(NON_ACTION_KEYS)
+
+/** A deliberate press: not a release, not Ctrl or Alt chords (Ctrl+C must still quit), not focus or mouse noise. */
+export function isActionKey(key: Key): boolean {
+  return isPress(key) && !key.ctrl && !key.alt && !NON_ACTION.has(key.name)
 }
 
 /** Steps an index through `count` items, wrapping. */
