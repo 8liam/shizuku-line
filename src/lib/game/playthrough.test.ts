@@ -110,3 +110,50 @@ test("standing still through the Minato hand-off and into Kurokawa does not trig
   assert.equal(runner.level, "kurokawa")
   assert.equal(ending, null)
 })
+
+test("the secret stay ending is reachable: talk to the conductor, take a step, then wait", () => {
+  const settings = { ...DEFAULT_GAME_SETTINGS, textSpeed: 0, bell: false }
+  let ending: EndingId | null = null
+  let gameOvers = 0
+  const runner = createGameRunner({
+    settings: () => settings,
+    hooks: {
+      bell: () => undefined,
+      save: () => undefined,
+      clearSave: () => undefined,
+      gameOver: () => (gameOvers += 1),
+      ending: (id) => (ending = id),
+    },
+  })
+  const progress: Record<LevelId, number> = { prologue: 0, hachiman: 0, koen: 0, minato: 0, kurokawa: 0 }
+  for (let f = 0; f < MAX_FRAMES && !(runner.level === "kurokawa" && progress.kurokawa >= 1); f++) {
+    if (runner.blocking.kind === "dialogue") {
+      runner.interact()
+      runner.update(FRAME, IDLE)
+      continue
+    }
+    const goal = ROUTE[runner.level][progress[runner.level]]
+    if (goal === undefined) {
+      runner.update(FRAME, IDLE)
+      continue
+    }
+    const { input, interact } = drive(runner, goal)
+    if (interact) {
+      runner.interact()
+      progress[runner.level] += 1
+    }
+    runner.update(FRAME, input)
+    if (reached(runner, goal)) progress[runner.level] += 1
+  }
+  for (let i = 0; i < 30 * 60 && runner.blocking.kind !== "none"; i++) {
+    runner.interact()
+    runner.update(FRAME, IDLE)
+  }
+  for (let i = 0; i < 15; i++) runner.update(FRAME, { ...IDLE, back: true })
+  for (let i = 0; i < 30 * 25 && ending === null; i++) {
+    if (runner.blocking.kind === "dialogue") runner.interact()
+    runner.update(FRAME, IDLE)
+  }
+  assert.equal(gameOvers, 0)
+  assert.equal(ending, "stay")
+})
