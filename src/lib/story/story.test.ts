@@ -38,6 +38,10 @@ function driver(story: Story) {
       assert.ok(batch.length > 0, `prompt for ${entity} did nothing`)
       return batch
     },
+    /** A second of the player walking around: nothing should happen. */
+    walk: () => {
+      for (let t = 0; t < 1; t += TICK) assert.deepEqual(send({ type: "tick", dt: TICK, speed: 200 }), [])
+    },
     still: (seconds: number) => {
       const out: StoryCommand[] = []
       for (let t = 0; t < seconds; t += TICK) out.push(...send({ type: "tick", dt: TICK, speed: 0 }))
@@ -66,9 +70,12 @@ test("the scripted playthrough reaches the true ending", () => {
   // Hachiman-mae
   assert.equal(story.promptFor("watch"), null, "item hidden before talking")
   assert.equal(story.promptFor("tanabe"), "[F] Talk to Tanabe")
+  d.walk()
   d.interact("tanabe")
   assert.ok(d.trigger("platform", "hachiman").length > 0)
   d.interact("watch")
+  assert.deepEqual(d.trigger("aboard", "hachiman"), [])
+  d.walk()
   assert.equal(story.snapshot().holding, "watch")
   assert.equal(story.promptFor("tanabe"), "[F] Give the pocket watch to Tanabe")
   const leaveHachiman = d.interact("tanabe")
@@ -79,15 +86,23 @@ test("the scripted playthrough reaches the true ending", () => {
   assert.deepEqual(story.serialize(), { version: 1, level: "koen", stamps: ["watch"] })
 
   // Koen-dori
+  d.walk()
   d.interact("mio")
   assert.ok(has(d.trigger("window-gaze", "koen"), (c) => c.type === "scare" && c.id === "window-face"))
   assert.deepEqual(d.trigger("window-gaze", "koen"), [], "window scare fires once")
+  d.trigger("platform", "koen")
   assert.ok(has(d.interact("phone"), (c) => c.type === "scare" && c.id === "phone-call"))
+  assert.deepEqual(d.trigger("aboard", "koen"), [])
+  d.walk()
   assert.ok(loads(d.interact("mio"), "minato"))
 
   // Minato
+  d.walk()
   d.interact("sora")
+  d.trigger("platform", "minato")
   d.interact("boot")
+  assert.deepEqual(d.trigger("aboard", "minato"), [])
+  d.walk()
   const leaveMinato = d.interact("sora")
   assert.ok(has(leaveMinato, (c) => c.type === "scare" && c.id === "conductor-face"))
   assert.ok(loads(leaveMinato, "kurokawa"))
@@ -95,10 +110,13 @@ test("the scripted playthrough reaches the true ending", () => {
 
   // Kurokawa
   assert.equal(story.promptFor("brake"), null, "brake waits for the conductor")
+  d.walk()
   d.interact("conductor")
+  d.walk()
   const chase = d.trigger("chase-start", "kurokawa")
   assert.ok(has(chase, (c) => c.type === "scare" && c.id === "final-chase"))
   assert.ok(has(chase, (c) => c.type === "stalker" && c.stalker.mode === "chase"))
+  d.walk()
   d.trigger("cab", "kurokawa")
   assert.equal(story.promptFor("brake"), "[F] Pull the brake")
   const end = d.interact("brake")
