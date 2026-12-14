@@ -12,7 +12,9 @@ A first-person horror game that runs in your terminal. It is drawn with half-blo
 npx github:8liam/shizuku-line
 ```
 
-Needs Node.js 24 or later. Use a truecolor terminal at 120x40 or bigger: kitty, Ghostty, WezTerm and iTerm2 all work. Terminals with the kitty keyboard protocol (kitty, Ghostty, WezTerm) report held keys exactly, so movement feels best there.
+Needs Node.js 24 or later and a truecolor terminal at 120x40 or bigger.
+
+Use kitty, Ghostty or WezTerm. They speak the kitty keyboard protocol, so the game knows when you let go of a key and you can hold W and Space together to bunny-hop. Other terminals (Terminal.app, iTerm2, anything inside tmux) only repeat the last key you pressed, so holding two keys at once does not work there. The game shows a tip when it thinks you are in one of those.
 
 ## The story
 
@@ -22,7 +24,7 @@ You get on. The passengers have each lost something. The conductor has no face. 
 
 Find what they lost, give it back, and get your ticket stamped. Get to the end of the line.
 
-There are three ways out. One of them is a secret.
+There are two endings. One of them is a secret.
 
 ## Controls
 
