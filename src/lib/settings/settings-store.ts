@@ -10,9 +10,9 @@ export function defaultSettingsPath(): string {
 }
 
 /** Reads settings. A missing, unreadable or invalid file gives the defaults. Never throws. */
-export function loadSettings(path: string = defaultSettingsPath()): Settings {
+export function loadSettings(path?: string): Settings {
   try {
-    const raw: unknown = JSON.parse(readFileSync(path, "utf8"))
+    const raw: unknown = JSON.parse(readFileSync(path ?? defaultSettingsPath(), "utf8"))
     const parsed = settingsSchema.safeParse(raw)
     return parsed.success ? parsed.data : DEFAULT_GAME_SETTINGS
   } catch {
@@ -21,11 +21,12 @@ export function loadSettings(path: string = defaultSettingsPath()): Settings {
 }
 
 /** Writes settings, creating the folder. Returns false when it could not. Never throws. */
-export function saveSettings(settings: Settings, path: string = defaultSettingsPath()): boolean {
+export function saveSettings(settings: Settings, path?: string): boolean {
   try {
     const valid = settingsSchema.parse(settings)
-    mkdirSync(dirname(path), { recursive: true })
-    writeFileSync(path, `${JSON.stringify(valid, null, 2)}\n`, "utf8")
+    const target = path ?? defaultSettingsPath()
+    mkdirSync(dirname(target), { recursive: true })
+    writeFileSync(target, `${JSON.stringify(valid, null, 2)}\n`, "utf8")
     return true
   } catch {
     return false
