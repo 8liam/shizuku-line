@@ -113,4 +113,4 @@ Auto bhop is on and the bhop speed clamp is on. Neither appears as an editable s
 
 ## Settings (editable)
 
-FOV, turn speed, look sensitivity, PS2 filter (dither, wobble, scanlines), resolution scale, rain density, brightness, text speed, coward mode, terminal bell, show speedometer. Persist to `~/.config/shizuku-line/settings.json`, validated with zod.
+FOV, turn speed, look sensitivity, cheap console filter (dither, wobble, scanlines), resolution scale, rain density, brightness, text speed, coward mode, terminal bell, show speedometer. Persist to `~/.config/shizuku-line/settings.json`, validated with zod.

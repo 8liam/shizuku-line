@@ -1,14 +1,25 @@
 #!/usr/bin/env node
+import { readFileSync } from "node:fs"
 import { runApp } from "tui"
 import { createShell } from "./app.ts"
 import { GAME } from "./game.config.ts"
+import { loadSettings } from "./lib/settings/settings-store.ts"
 
 const HELP = `${GAME.title} (${GAME.titleJp})
-A first-person horror game for your terminal.
+The last tram runs in the rain. A first-person horror game for your terminal.
 
 Usage: ${GAME.packageName} [--help] [--version]
 
+Controls: WASD move, arrows or Q/E turn, up/down look, space jump (hold to bhop),
+C crouch, F or Enter interact, Esc pause.
+
 Best in a truecolor terminal at 120x40 or larger (kitty, Ghostty, WezTerm, iTerm2).`
+
+function version(): string {
+  const raw: unknown = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"))
+  if (typeof raw === "object" && raw !== null && "version" in raw && typeof raw.version === "string") return raw.version
+  return "unknown"
+}
 
 function main(argv: readonly string[]): void {
   if (argv.includes("--help") || argv.includes("-h")) {
@@ -16,11 +27,11 @@ function main(argv: readonly string[]): void {
     return
   }
   if (argv.includes("--version") || argv.includes("-v")) {
-    process.stdout.write(`${process.env.npm_package_version ?? "0.1.0"}\n`)
+    process.stdout.write(`${version()}\n`)
     return
   }
   let exit: () => void = () => process.exit(0)
-  const shell = createShell(() => exit())
+  const shell = createShell({ quit: () => exit(), settings: loadSettings() })
   const app = runApp({
     fps: GAME.fps,
     heldKeys: true,

@@ -308,7 +308,8 @@ export function createSession(level: LevelId): Session {
     player.tick(dt)
     syncDoors()
     updateFades(dt)
-    if (updateStalker(dt) && !state.caughtLatched) {
+    // A frozen player cannot run, so the stalker holds still too.
+    if (!frozen && updateStalker(dt) && !state.caughtLatched) {
       state.caughtLatched = true
       events.push({ type: "caught" })
     }
