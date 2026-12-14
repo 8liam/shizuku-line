@@ -28,9 +28,9 @@ export const SETTINGS_ROWS = [
   { kind: "number", key: "fov", label: "Field of view", description: "How much of the tram you are willing to see.", min: 60, max: 110, step: 5, decimals: 0, suffix: "°" },
   { kind: "number", key: "turnSpeed", label: "Turn speed", description: "How fast you can look away.", min: 0.25, max: 3, step: 0.25, decimals: 2, suffix: "x" },
   { kind: "number", key: "lookSensitivity", label: "Look sensitivity", description: "Up is where the straps are. Down is the water.", min: 0.25, max: 3, step: 0.25, decimals: 2, suffix: "x" },
-  { kind: "toggle", key: "dither", label: "PS2 filter: dither", description: "Ordered dithering, like the old days. The old days were grainy." },
-  { kind: "toggle", key: "wobble", label: "PS2 filter: wobble", description: "Textures wobble because the console could not afford maths." },
-  { kind: "toggle", key: "scanlines", label: "PS2 filter: scanlines", description: "Every other row goes dark. Authentic, if your telly was." },
+  { kind: "toggle", key: "dither", label: "Cheap console: dither", description: "Ordered dithering, like the old days. The old days were grainy." },
+  { kind: "toggle", key: "wobble", label: "Cheap console: wobble", description: "Textures wobble because the console could not afford maths." },
+  { kind: "toggle", key: "scanlines", label: "Cheap console: scanlines", description: "Every other row goes dark. Authentic, if your telly was." },
   {
     kind: "choice",
     key: "resolutionScale",
