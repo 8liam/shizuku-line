@@ -1,0 +1,43 @@
+{
+  "name": "shizuku-line",
+  "version": "0.1.0",
+  "description": "A first-person horror game that runs in your terminal. The last tram runs in the rain.",
+  "keywords": ["game", "horror", "terminal", "tui", "j-horror", "bhop", "raycaster"],
+  "license": "MIT",
+  "author": "8liam",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/8liam/shizuku-line.git"
+  },
+  "homepage": "https://github.com/8liam/shizuku-line#readme",
+  "bugs": "https://github.com/8liam/shizuku-line/issues",
+  "type": "module",
+  "bin": {
+    "shizuku-line": "./dist/cli.js"
+  },
+  "files": ["dist", "README.md", "LICENSE"],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node src/cli.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "check": "npm run typecheck && npm run lint && npm test"
+  },
+  "dependencies": {
+    "@unsurf/cs-movement": "^0.4.4",
+    "tui": "0.5.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "@types/node": "^24.0.0",
+    "eslint": "^9.0.0",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.0.0"
+  }
+}
