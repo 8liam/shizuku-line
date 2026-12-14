@@ -1,6 +1,6 @@
-import { drawShader, type Frame, matchesShortcut } from "tui"
+import { type Frame, matchesShortcut } from "tui"
 import type { ScreenModule } from "../../lib/contracts.ts"
-import { createFramebuffer, renderFrame, resizeFramebuffer } from "../../lib/engine/index.ts"
+import { createFramebuffer, drawFramebuffer, renderFrame, resizeFramebuffer } from "../../lib/engine/index.ts"
 import { inputFromFrame } from "../../lib/input/input.ts"
 import { LEVELS } from "../../lib/world/levels/levels.ts"
 import { drawDialogueBox } from "../dialogue-box/dialogue-box.component.ts"
@@ -10,13 +10,11 @@ import type { GameScreenOptions } from "./game-screen.types.ts"
 
 /** The 3D view, HUD and dialogue box, driving the game runner once per drawn frame. */
 export function createGameScreen(options: GameScreenOptions): ScreenModule {
-  const fb = createFramebuffer(1, 1)
+  let fb = createFramebuffer(1, 1)
 
   /** Keeps the framebuffer at the screen's pixel size divided by the resolution scale. */
   const fit = (frame: Frame, scale: number): void => {
-    const width = Math.max(1, Math.ceil(frame.rect.columns / scale))
-    const height = Math.max(1, Math.ceil((frame.rect.rows * 2) / scale))
-    if (fb.width !== width || fb.height !== height) resizeFramebuffer(fb, width, height)
+    fb = resizeFramebuffer(fb, Math.ceil(frame.rect.columns / scale), Math.ceil((frame.rect.rows * 2) / scale))
   }
 
   return {
@@ -37,9 +35,7 @@ export function createGameScreen(options: GameScreenOptions): ScreenModule {
         scanlines: settings.scanlines,
         brightness: settings.brightness,
       })
-      const width = fb.width
-      const pixels = fb.pixels
-      drawShader(frame, frame.rect, (x, y) => pixels[Math.floor(y / scale) * width + Math.floor(x / scale)] ?? 0)
+      drawFramebuffer(frame, frame.rect, fb)
 
       const snapshot = runner.snapshot()
       const level = LEVELS[runner.level]
