@@ -146,7 +146,7 @@ export function createStory(save?: SaveData): Story {
     return [
       ...open,
       { type: "tram", moving: true },
-      stalker(STOP_STALKER[level]),
+      stalker({ mode: "hidden" }),
       { type: "entity", id: "conductor", visible: true, at: at("conductor-post"), sprite: "conductor" },
       { type: "entity", id: stop.owner, visible: true, sprite: stop.ownerSprite },
       { type: "entity", id: stop.item, visible: false },
@@ -155,6 +155,7 @@ export function createStory(save?: SaveData): Story {
       { type: "doors", open: true },
       ...(level === "minato" ? say(MINATO_LURK) : []),
       freeze(false),
+      stalker(STOP_STALKER[level]),
       objective(OBJECTIVES[level].talk),
     ]
   }
@@ -254,6 +255,7 @@ export function createStory(save?: SaveData): Story {
     s.stamps = [...s.stamps.filter((id) => id !== stop.item), stop.item]
     return [
       freeze(true),
+      stalker({ mode: "hidden" }),
       { type: "hold", item: null },
       ...say(lines.memory),
       { type: "stamp" },
@@ -262,7 +264,6 @@ export function createStory(save?: SaveData): Story {
       ...say(lines.farewell),
       { type: "wait", seconds: TIMING.ownerFade },
       objective(OBJECTIVES[level].depart),
-      stalker({ mode: "hidden" }),
       ...say(CONDUCTOR.doorsClosing),
       { type: "doors", open: false },
       { type: "tram", moving: true },
